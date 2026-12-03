@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordforge — Forge words. Feed the fire.</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body data-screen="menu">
+<div id="app">
+  <header id="hud">
+    <div class="brand">⚒️ <span>WORDFORGE</span></div>
+    <div class="hud-stats">
+      <div class="stat"><label>Level</label><b id="hud-level">1 / 5</b></div>
+      <div class="stat"><label>Score</label><b id="hud-score">0</b></div>
+      <div class="stat"><label>Target</label><b id="hud-target">0 / 120</b></div>
+      <div class="stat"><label>Runes ✦</label><b id="hud-runes">0 / 3</b></div>
+      <div class="stat"><label>Combo</label><b id="hud-combo">×1</b></div>
+    </div>
+    <div class="hud-buttons">
+      <button id="btn-hint" type="button" title="Hint (H): reveal a word">💡 Hint <span id="hud-hints">3</span></button>
+      <button id="btn-shuffle" type="button" title="Shuffle (S): re-deal the letters">🔀 Shuffle <span id="hud-shuffles">3</span></button>
+      <button id="btn-pause" type="button" title="Pause (P)">⏸ Pause</button>
+      <button id="btn-mute" type="button" aria-pressed="false" title="Mute (M)">🔊 Sound on</button>
+    </div>
+    <div id="timer" title="Time left in this level"><div id="timer-fill"></div><span id="timer-text">90s</span></div>
+  </header>
+
+  <main>
+    <section id="board-wrap">
+      <div id="grid" aria-label="Letter board: drag across touching letters to spell a word"></div>
+      <div id="current-word">Drag across touching letters to forge a word</div>
+      <div id="toast" role="status"></div>
+    </section>
+    <aside id="side">
+      <div class="panel">
+        <h2>Forged words <span id="found-count">0</span></h2>
+        <ol id="found-list"><li class="empty">No words forged yet — drag across the letters!</li></ol>
+      </div>
+      <div class="panel twist">
+        <h2>⚒️ The twist</h2>
+        <p>Every word you forge <b>melts its letters away</b> — fresh letters rain down, so the board never stops changing. Chain valid words to raise your <b>combo ×5</b>, and forge the glowing <b>✦ rune letters</b> to clear each level.</p>
+        <p class="keys">Mouse / touch: drag across touching letters (sides or corners) · <b>Enter</b> forge · <b>Esc</b> clear · <b>H</b> hint · <b>S</b> shuffle · <b>P</b> pause</p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Menu -->
+  <div class="overlay open" id="overlay-menu">
+    <div class="card menu-card">
+      <div class="logo">⚒️</div>
+      <h1>WORDFORGE</h1>
+      <p class="tagline">Forge words. Feed the fire.</p>
+      <p class="pitch">Drag across touching letters to spell words. Every forged word <b>melts its letters</b> — new letters rain down, combos climb, and glowing <b>✦ runes</b> must be forged to clear each level before the 90-second clock burns out. Five levels. One forge. How hot can you run it?</p>
+      <div class="menu-buttons">
+        <button id="btn-play" type="button" class="big">▶ Play</button>
+        <button id="btn-howto" type="button" class="big ghost">📖 How to play</button>
+      </div>
+      <p class="best">Best score: <b id="menu-best">0</b></p>
+      <p class="fine">No install · No network · Keyboard + mouse · Your best score stays on this device</p>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div class="overlay" id="overlay-howto">
+    <div class="card howto-card">
+      <h1>📖 How to play</h1>
+      <ol class="rules">
+        <li><b>Spell a word:</b> drag across touching letters — sides or corners count — 3 letters or more, then release. <b>Enter</b> forges, <b>Esc</b> clears.</li>
+        <li><b>Words melt:</b> forged letters vanish and fresh letters rain down from the top. The board is never the same twice.</li>
+        <li><b>Score:</b> each letter is worth its number; longer words pay a length bonus. Rare letters (J, Q, X, Z) are worth the most.</li>
+        <li><b>Combo:</b> every valid word in a row raises your multiplier, up to <b>×5</b>. One word outside the book resets it to ×1.</li>
+        <li><b>Runes ✦:</b> each level asks for glowing rune letters — forge them into words. A rune doubles its letter and pays +25.</li>
+        <li><b>Clear the level:</b> reach the score target <i>and</i> forge every rune before the 90-second clock runs out. Leftover time becomes bonus points.</li>
+        <li><b>Tools:</b> <b>💡 Hint</b> reveals a word on the board, <b>🔀 Shuffle</b> re-deals the letters — 3 of each per game.</li>
+      </ol>
+      <p class="pitch">Five levels, rising targets, one forge. Long words, rare letters and hot combos win.</p>
+      <div class="menu-buttons">
+        <button id="btn-howto-play" type="button" class="big">▶ Play now</button>
+        <button id="btn-howto-close" type="button" class="big ghost">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paused -->
+  <div class="overlay" id="overlay-paused">
+    <div class="card">
+      <h1>⏸ Paused</h1>
+      <p class="pitch">The forge waits. The clock does not — well, right now it does.</p>
+      <div class="menu-buttons">
+        <button id="btn-resume" type="button" class="big">▶ Resume</button>
+        <button id="btn-restart" type="button" class="big ghost">↺ Restart level</button>
+        <button id="btn-quit" type="button" class="big ghost">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level clear -->
+  <div class="overlay" id="overlay-level">
+    <div class="card">
+      <h1 id="level-title">Level 1 cleared!</h1>
+      <p class="pitch">The forge roars louder.</p>
+      <p class="big-stat"><span id="level-bonus">+0 time bonus</span></p>
+      <p class="pitch">Total score: <b id="level-total">0</b></p>
+      <div class="menu-buttons">
+        <button id="btn-next" type="button" class="big">Start level 2</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game over -->
+  <div class="overlay" id="overlay-over">
+    <div class="card over-card">
+      <h1 id="over-title">The forge goes cold…</h1>
+      <p class="pitch" id="over-sub">Time ran out before the level goal.</p>
+      <p class="final-score"><span id="over-score">0</span></p>
+      <p class="rank">Rank: <b id="over-rank">Apprentice</b> <span id="over-newbest" class="newbest">★ NEW BEST!</span></p>
+      <div class="stats">
+        <div><label>Words forged</label><b id="over-words">0</b></div>
+        <div><label>Best word</label><b id="over-bestword">—</b></div>
+        <div><label>Accuracy</label><b id="over-accuracy">100%</b></div>
+        <div><label>Best combo</label><b id="over-combo">×1</b></div>
+        <div><label>Best score</label><b id="over-best">0</b></div>
+      </div>
+      <div class="menu-buttons">
+        <button id="btn-again" type="button" class="big">↻ Play again</button>
+        <button id="btn-over-menu" type="button" class="big ghost">Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
